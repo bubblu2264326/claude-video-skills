@@ -1,0 +1,21 @@
+{
+  "name": "walkthrough-video-engine",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Records a web app from a story file, fits clips to a cloned voiceover, renders with Remotion.",
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "^4.0.548",
+    "@remotion/paths": "^4.0.548",
+    "playwright-core": "^1.52.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.548",
+    "roughjs": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "^5.6.0"
+  }
+}

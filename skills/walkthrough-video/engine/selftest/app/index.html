@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Field Tracker (sample)</title>
+<style>
+body{margin:0;font-family:Segoe UI,Inter,sans-serif;background:#f4f7f8;color:#0a1a22}
+header{background:#062A3B;color:#fff;padding:18px 32px;font-size:22px;font-weight:700}
+main{padding:28px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.num{font-size:40px;font-weight:800;color:#007F78}.lbl{color:#5A6B72}
+.wide{grid-column:1/-1} input{font-size:18px;padding:10px;border:1px solid #ccd;border-radius:8px;width:260px}
+button{font-size:18px;padding:11px 20px;border:0;border-radius:8px;background:#11A8A0;color:#fff;cursor:pointer;margin-left:10px}
+#ok{display:none;margin-top:14px;color:#007F78;font-weight:700}
+</style></head><body>
+<header>Field Tracker <span style="opacity:.6;font-weight:400">sample data</span></header>
+<main>
+<div class="card"><div class="num">128</div><div class="lbl">Shops visited this week</div></div>
+<div class="card"><div class="num" id="sales">412</div><div class="lbl">Verified sales</div></div>
+<div class="card"><div class="num">6</div><div class="lbl">Need review</div></div>
+<div class="card wide"><h3>Record a sale</h3>
+<input id="shop" placeholder="Shop name"><button id="save">Save sale</button>
+<div id="ok">Sale saved and sent for checking</div></div>
+</main>
+<script>document.getElementById('save').onclick=()=>{setTimeout(()=>{document.getElementById('ok').style.display='block';document.getElementById('sales').textContent='413'},400)}</script>
+</body></html>
