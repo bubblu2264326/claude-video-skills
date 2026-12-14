@@ -21,7 +21,8 @@ const raw = final
   ? nextFree((v) => path.join(OUT, `${slug}-render${v > 1 ? "-v" + v : ""}.mp4`))
   : nextFree((v) => path.join(OUT, `draft-v${v}.mp4`));
 
-const rArgs = ["remotion", "render", "src/index.ts", "Walkthrough", raw, `--props=${props}`, `--public-dir=${proj}`, "--log=error", "--crf=" + (final ? 18 : 26)];
+const q = (x) => `"${x}"`; // shell: true (needed for npx on Windows) splits unquoted paths at spaces
+const rArgs = ["remotion", "render", "src/index.ts", "Walkthrough", q(raw), `--props=${q(props)}`, `--public-dir=${q(proj)}`, "--log=error", "--crf=" + (final ? 18 : 26)];
 if (!final) rArgs.push("--scale=0.5");
 console.log(`Rendering ${final ? "final 1080p" : "draft 540p"} -> ${path.relative(proj, raw)}`);
 const t0 = Date.now();

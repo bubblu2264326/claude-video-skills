@@ -1,5 +1,5 @@
 // Builds build/timeline.json (Remotion props) from story.json + recorded clips + voice clips.
-// Narration sets each scene's length. Clips are fitted to it: sped up (max 1.6x), slowed (min 0.85x),
+// Narration sets each scene's length. Clips are fitted to it: sped up (max 1.35x by default), slowed (min 0.85x),
 // then held on the last frame. Zooms come from steps marked zoom, notes from steps with a note.
 // Usage: node timeline.mjs <project>
 import fs from "node:fs";
@@ -10,8 +10,10 @@ import { ENGINE, loadProject, probeDuration, probeSize, ffmpeg, rel, die } from 
 const { proj, story } = loadProject(process.argv[2]);
 const FPS = 30, W = 1920, H = 1080;
 const LEAD = 0.4, GAP = 0.35, TAIL = 0.7;
-const INTRO = 3.2, CHAPTER = 1.8, OUTRO = 4.2;
-const MAX_RATE = story.maxSpeed || 1.6, MIN_RATE = 0.85;
+const CHAPTER = 2.2;
+const MAX_RATE = story.maxSpeed || 1.35, MIN_RATE = 0.85;
+// v2 standard by default: app clips in a browser frame, a camera move on every click/hover/mark, motion intro and outro.
+const FRAME = story.frame !== false, AUTOZOOM = story.autoZoom !== false;
 const HOLD = 2.4, ZIN = 0.6, ZLEAD = 0.5;
 const warnings = [];
 const BUILD = path.join(proj, "build");
@@ -68,10 +70,10 @@ function sceneLines(scene) {
       const now = scriptLines[parseInt(id, 10) - 1];
       if (m && now && m.text !== now) warnings.push(`clip ${id} is stale (line changed). Regenerate: speak.py ... --only ${parseInt(id, 10)} --force`);
       if (m && m.flag) warnings.push(`clip ${id} flagged by the voice check: ${m.flag}`);
-      return { text, src: rel(proj, wav), dur: probeDuration(wav) };
+      return { text, cap: (scene.sayAr || [])[i], src: rel(proj, wav), dur: probeDuration(wav) };
     }
     if (useVoice && Object.keys(voiceMap).length) warnings.push(`scene ${scene.id} line ${i + 1}: no voice clip yet, timing estimated`);
-    return { text, src: null, dur: Math.max(1.5, text.split(/\s+/).length / 2.5) };
+    return { text, cap: (scene.sayAr || [])[i], src: null, dur: Math.max(1.5, text.split(/\s+/).length / 2.5) };
   });
 }
 
@@ -105,7 +107,7 @@ function sceneClip(scene) {
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function camera(evts, view, dur) {
-  const targets = evts.filter((e) => e.zoom && e.box && e.box.w > 4).sort((a, b) => a.t - b.t);
+  const targets = evts.filter((e) => e.zoom && e.box && e.box.w > 4).map((e) => ({ ...e, t: e._mt ?? e.t })).sort((a, b) => a.t - b.t);
   const way = [{ t: 0, cx: 0.5, cy: 0.5, s: 1 }];
   let cur = { cx: 0.5, cy: 0.5, s: 1 }, lastEnd = 0;
   targets.forEach((e, i) => {
@@ -119,7 +121,7 @@ function camera(evts, view, dur) {
     cur = { cx, cy, s };
     lastEnd = tIn + ZIN + hold;
     const next = targets[i + 1];
-    if (!next || next.t - ZLEAD > lastEnd + 1.0) {
+    if (!next || next.t - ZLEAD > lastEnd + 2.6) { // close targets: pan across at zoom instead of pumping back to 1x
       const back = Math.min(lastEnd + 0.7, dur);
       way.push({ t: back, cx: 0.5, cy: 0.5, s: 1 });
       cur = { cx: 0.5, cy: 0.5, s: 1 };
@@ -137,7 +139,7 @@ function captionGroups(text, from, dur) {
   let cur = [];
   for (const w of words) {
     cur.push(w);
-    if (cur.length >= 6 || (/[.!?;:]$/.test(w) && cur.length >= 2) || (/,$/.test(w) && cur.length >= 4)) { groups.push(cur.join(" ")); cur = []; }
+    if (cur.length >= 6 || (/[.!?;:؟]$/.test(w) && cur.length >= 2) || (/[,،]$/.test(w) && cur.length >= 4)) { groups.push(cur.join(" ")); cur = []; }
   }
   if (cur.length) groups.push(cur.join(" "));
   const wts = groups.map((g) => g.length + 4), sum = wts.reduce((a, b) => a + b, 0);
@@ -155,7 +157,8 @@ function captionGroups(text, from, dur) {
 const SOUNDS = path.join(ENGINE, "sounds");
 if (!fs.existsSync(path.join(SOUNDS, "music", "focus.wav"))) {
   console.log("Making sound effects and music beds (first run, ~1 min)...");
-  const r = spawnSync("python", ["-I", path.join(ENGINE, "sound.py"), SOUNDS], { stdio: "inherit" });
+  let r = spawnSync("python3", ["-I", path.join(ENGINE, "sound.py"), SOUNDS], { stdio: "inherit" });
+  if (r.status !== 0) r = spawnSync("python", ["-I", path.join(ENGINE, "sound.py"), SOUNDS], { stdio: "inherit" });
   if (r.status !== 0) die("sound.py failed (needs any Python 3 on PATH)");
 }
 const SFX_LEVEL = ["none", "few", "lots"].includes(story.sfx) ? story.sfx : "few";
@@ -177,7 +180,10 @@ const push = (seg, sec) => {
   segments.push({ ...seg, start: frame, dur: f });
   frame += f;
 };
-if (story.intro !== false) push({ kind: "card", role: "intro", title: story.title || "", subtitle: story.subtitle || "" }, story.introSeconds || INTRO);
+if (story.intro !== false) {
+  const { seconds, type, ...props } = typeof story.intro === "object" ? story.intro : {};
+  push({ kind: "card", role: "intro", motion: { type: type || "intro", beats: [0], cues: {}, props: { title: story.title, subtitle: story.subtitle, ...props } }, sounds: SFX_LEVEL !== "none" ? [{ src: SFX.riser, t: 0, vol: 0.16 }, { src: SFX.whoosh, t: 0.5, vol: 0.18 }] : [] }, seconds || story.introSeconds || 5);
+}
 
 const report = [];
 // Chapters: by default shown as a label over the running video (no pause). story.chapterCards: true
@@ -189,7 +195,7 @@ for (const scene of story.scenes) {
     chapterNo++;
     chapter = { title: scene.chapter, sub: scene.chapterSub || "", no: chapterNo };
     tagNew = true;
-    if (story.chapterCards === true) push({ kind: "card", role: "chapter", title: scene.chapter, subtitle: scene.chapterSub || "" }, CHAPTER);
+    if (story.chapterCards === true) push({ kind: "card", role: "chapter", motion: { type: "chapter", beats: [0], cues: {}, props: { no: chapterNo, total: story.scenes.filter((s) => s.chapter).length, title: scene.chapter, sub: scene.chapterSub || "" } }, sounds: SFX_LEVEL !== "none" ? [{ src: SFX.whoosh, t: 0.05, vol: 0.16 }] : [] }, CHAPTER);
   }
   const lines = sceneLines(scene);
   let acc = LEAD;
@@ -210,7 +216,7 @@ for (const scene of story.scenes) {
   const sounds = [];
   const sfx = (name, t, vol) => { if (SFX_LEVEL !== "none" && t != null && t >= 0) sounds.push({ src: SFX[name], t: +t.toFixed(3), vol }); };
   const lots = SFX_LEVEL === "lots";
-  const clip = sceneClip(scene);
+  const clip = scene.motion || scene.board ? null : sceneClip(scene); // a motion/board scene ignores any old recording
   let seg = { kind: "scene", id: scene.id };
   if (clip) {
     const len = clip.dur;
@@ -224,6 +230,19 @@ for (const scene of story.scenes) {
     const playDur = len / rate;
     if (playDur < dur - 1.5) warnings.push(`scene ${scene.id}: clip ends ${(dur - playDur).toFixed(1)}s before the voice; last frame holds. Add steps or waits if that looks static.`);
     const evts = clip.events.map((e) => ({ ...e, t: +(e.t / rate).toFixed(3) }));
+    // autoZoom: every click, hover and marked element gets a camera move unless the step says zoom: false
+    if (AUTOZOOM) for (const e of evts) if (e.box && e.zoom === undefined && ["click", "hover", "mark"].includes(e.type) && e.box.w < clip.view.w * 0.8) e.zoom = true;
+    // the page changes at these moments (scroll, navigation, typing): a drawing must not outlive its page state
+    const moves = evts.filter((e) => ["scroll", "click", "ready", "type", "press", "go"].includes(e.type)).map((e) => e.t);
+    const nextMove = (t0) => moves.find((m) => m > t0 + 0.05) ?? Infinity;
+    const autoShape = (box, want) => {
+      const ar = box.w / Math.max(1, box.h);
+      // circles only for compact, roundish things (an avatar, an icon, a short number); boxes for cards and rows
+      if (want === "circle" && ar > 1.7) return box.h < 30 && ar > 4.5 ? "underline" : "box";
+      if (want && want !== "auto") return want;
+      if (ar > 4.5 && box.h < 30) return "underline";
+      return ar <= 1.7 && box.w < 220 ? "circle" : "box";
+    };
     // Drawings over the video: a step's "draw" (circle, box, arrow, ...) and/or its "note" label.
     const marks = [];
     for (const e of evts) {
@@ -231,9 +250,16 @@ for (const scene of story.scenes) {
       const d = e.draw || {};
       let t = e.t;
       if (d.atWord) { const wt = wordTime(d.atWord); if (wt != null) t = wt; }
+      const until = nextMove(e.t);
+      if (t < e.t - 0.2 || t > until - 1.2) {
+        if (d.atWord) warnings.push(`scene ${scene.id}: drawing "${d.atWord}" would land after the page moved; drawn at its step instead. Add a wait to that step or move the word earlier.`);
+        t = e.t;
+      }
+      const maxHold = Math.max(1.2, until - t - 0.25);
+      e._mt = t; // the camera goes to this element when its drawing starts, not when the step ran
       const scale = (bxx) => bxx && { x: bxx.x, y: bxx.y, w: bxx.w, h: bxx.h };
       marks.push({
-        t: +t.toFixed(3), hold: d.hold ?? 3, shape: d.shape || (e.note ? "box" : "circle"),
+        t: +t.toFixed(3), hold: Math.min(d.hold ?? 3, maxHold), shape: autoShape(e.box, d.shape || (e.note ? "box" : "auto")),
         box: scale(["highlight", "underline", "box"].includes(d.shape || "box") && d.textBox ? d.textBox : e.box), toBox: scale(d.toBox),
         label: d.label || e.note || "", style: d.style || DRAW_STYLE, color: d.color || null, seed: marks.length * 7 + 3, pen: d.pen === true || d.pen === "pencil" || d.pen === "marker",
       });
@@ -265,7 +291,29 @@ for (const scene of story.scenes) {
     if (lots && marks.length) sfx("scribble", marks[0].t, 0.18);
     for (const m of marks) if (m.label) sfx("pop", m.t + 0.5, 0.2);
     if (lots) for (let i = 0; i < cam.length - 1; i++) if (Math.abs(cam[i + 1].s - cam[i].s) > 0.05) sfx("whoosh", cam[i].t, cam[i + 1].s > cam[i].s ? 0.22 : 0.12);
-    report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  clip ${len.toFixed(1)}s @ ${rate.toFixed(2)}x  zooms ${evts.filter((e) => e.zoom).length}  drawings ${marks.length}`);
+    // pace check: nothing may stand still for 2.5 s (frozen clip, camera still, no drawing), and 2 to 4 camera moves per 10 s
+    const camAtT = (tt) => { let a = cam[0]; for (const w of cam) if (w.t <= tt) a = w; return a; };
+    const markOn = (tt) => marks.some((mk) => tt >= mk.t && tt <= mk.t + mk.hold + 0.4);
+    let still = 0, stillFrom = null;
+    for (let tt = 0; tt <= dur; tt += 0.25) {
+      const a = camAtT(tt), b = camAtT(tt + 0.25);
+      const calm = tt > playDur && !markOn(tt) && Math.abs(a.s - b.s) < 0.005 && Math.abs(a.cx - b.cx) < 0.005 && Math.abs(a.cy - b.cy) < 0.005;
+      if (calm) { if (stillFrom == null) stillFrom = tt; still += 0.25; } else still = 0, stillFrom = null;
+      if (still >= 2.5) { warnings.push(`scene ${scene.id}: nothing moves from ${stillFrom.toFixed(1)}s for 2.5 s (clip frozen, camera still). Add steps, a wait with a hover, or a drawing.`); break; }
+    }
+    const camMoves = cam.filter((w, i) => i > 0 && (Math.abs(w.s - cam[i - 1].s) > 0.05 || Math.hypot(w.cx - cam[i - 1].cx, w.cy - cam[i - 1].cy) > 0.03)).length;
+    if (dur > 6 && camMoves < 2 * (dur / 10) * 0.75) warnings.push(`scene ${scene.id}: ${camMoves} camera moves in ${dur.toFixed(0)} s (aim for 2 to 4 per 10 s). Add hover or mark steps on the things the voice names.`);
+    report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  clip ${len.toFixed(1)}s @ ${rate.toFixed(2)}x  zooms ${evts.filter((e) => e.zoom).length}  drawings ${marks.length}  moves ${camMoves}`);
+  } else if (scene.motion) {
+    // Motion b-roll: an animated scene from the motion library, timed to the narration lines and cue words.
+    const mo = typeof scene.motion === "string" ? { type: scene.motion } : scene.motion;
+    if (mo.minSeconds && dur < mo.minSeconds) dur = mo.minSeconds;
+    const cues = {};
+    for (const [k, w] of Object.entries(mo.cues || {})) { const wt = wordTime(w); if (wt != null) cues[k] = +wt.toFixed(3); }
+    const { type, cues: _c, minSeconds: _m, ...props } = mo;
+    seg.motion = { type, beats: lineAt.map((x) => +x.toFixed(3)), cues, props };
+    if (SFX_LEVEL !== "none") sfx("whoosh", 0.05, 0.16);
+    report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  (motion: ${type})`);
   } else if (scene.board) {
     // Whiteboard: boxes, circles, arrows and handwriting drawn one by one while the narration explains.
     const items = (scene.board.items || []).map((it) => ({ ...it }));
@@ -301,9 +349,12 @@ for (const scene of story.scenes) {
     for (const it of items) if (lots && it.node) sfx("ding", it.t + 0.9, 0.1);
     report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  (whiteboard, ${items.length} items)`);
   } else {
-    if (!scene.card) warnings.push(`scene ${scene.id}: no clip yet (record it), shown as a text card`);
-    seg.card = scene.card || scene.chapter || scene.id;
-    report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  (card)`);
+    // No screen: never a plain text card. A statement scene acts the lines out (kinetic headline, moving icons).
+    if (!scene.card && scene.steps) warnings.push(`scene ${scene.id}: no clip yet (record it), shown as a motion statement`);
+    const text = scene.lines || (scene.card ? [scene.card] : scene.say || [scene.chapter || scene.id]); // lines: short headlines, one per narration line
+    seg.motion = { type: "statement", beats: lineAt.map((x) => +x.toFixed(3)), cues: {}, props: { lines: text, kicker: scene.chapter || "" } };
+    if (SFX_LEVEL !== "none") sfx("whoosh", 0.05, 0.16);
+    report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  (motion: statement)`);
   }
   const voice = [], captions = [];
   let t = LEAD;
@@ -312,17 +363,22 @@ for (const scene of story.scenes) {
       voice.push({ src: l.src, at: +t.toFixed(3) });
       voiceSpans.push([+(frame / FPS + t).toFixed(3), +(frame / FPS + t + l.dur).toFixed(3)]);
     }
-    captions.push(...captionGroups(l.text, t, l.dur));
+    captions.push(...captionGroups(l.cap || l.text, t, l.dur));
     t += l.dur + GAP;
   }
   seg.voice = voice;
   seg.captions = story.captions === false ? [] : captions;
   if (chapter && story.chapterCards !== true) seg.tag = { ...chapter, isNew: tagNew, total: story.scenes.filter((s) => s.chapter).length, pos: story.tagPosition || "top-left" };
   if (tagNew && lots) sfx("swish", 0.15, 0.25);
+  if (scene.crumb) seg.crumb = scene.crumb;
+  if (FRAME && clip && SFX_LEVEL !== "none") sfx("whoosh", 0.02, 0.12);
   seg.sounds = sounds;
   push(seg, dur);
 }
-if (story.outro !== false) push({ kind: "card", role: "outro", title: story.outroTitle || "Thank you", subtitle: story.outroSub || "" }, OUTRO);
+if (story.outro !== false) {
+  const { seconds, type, ...props } = typeof story.outro === "object" ? story.outro : {};
+  push({ kind: "card", role: "outro", motion: { type: type || "outro", beats: [0], cues: {}, props: { title: story.outroTitle || "Thank you", subtitle: story.outroSub || "", ...props } }, sounds: SFX_LEVEL !== "none" ? [{ src: SFX.ding, t: 0.4, vol: 0.14 }] : [] }, seconds || 4.5);
+}
 
 const brandPresets = {
   aidapt: { bg: "#062A3B", bg2: "#113E54", accent: "#11A8A0", text: "#FFFFFF", muted: "#D6F0E9", font: "Manrope, Inter, 'Segoe UI', sans-serif", label: "Aidapt" },
@@ -345,13 +401,14 @@ if (story.music && story.music !== "none") {
   if (fs.existsSync(m)) music = { src: rel(proj, m), volume: story.musicVolume ?? (generated ? 0.22 : 0.14), duck: story.musicDuck ?? (generated ? 0.07 : 0.04) };
   else warnings.push(`music not found: ${m}`);
 }
-if (SFX_LEVEL === "lots" && segments[0] && segments[0].role === "intro") segments[0].sounds = [{ src: SFX.riser, t: 0, vol: 0.18 }];
+if (SFX_LEVEL === "lots" && segments[0] && segments[0].role === "intro" && !segments[0].motion) segments[0].sounds = [{ src: SFX.riser, t: 0, vol: 0.18 }];
 
 const props = {
   fps: FPS, width: W, height: H, durationInFrames: frame, brand, music, voiceSpans,
   sfx: { tick: rel(proj, TICK), whoosh: rel(proj, WHOOSH) },
   watermark: story.watermark || "",
   pen: ["marker", "pencil", "none"].includes(story.pen) ? story.pen : "marker", // used on whiteboards, and on screen drawings with draw.pen: true
+  frame: FRAME, // app clips sit in a browser window with a breadcrumb and page-to-page moves
   segments,
 };
 fs.writeFileSync(path.join(BUILD, "timeline.json"), JSON.stringify(props));

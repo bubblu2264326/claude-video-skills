@@ -13,6 +13,28 @@ phases and stop at each **Gate** for the user's OK.
 `VC` = the `voice-clone` skill. Details of the story format: `references/story-format.md` (read it once
 before writing the first story). Credits for borrowed ideas: `CREDITS.md`.
 
+## Quality bar (hard rules)
+
+The standard is the v2 reference demo (2026-12-10): the owner called v1 "garbage" and v2
+"beautiful" with the same voice and script. Only the visuals changed. These never happen again:
+
+1. No plain intro or text slides (a title, a line and a subtitle on a flat gradient). The intro is the motion intro.
+2. No weak colours or fonts. The v2 visual system is the default: Plus Jakarta Sans, Inter, IBM Plex Sans Arabic, the animated backdrop.
+3. No cut between pages without a transition. The viewer always knows where we are (breadcrumb) and where we go.
+4. No crude phone mockup or transcript dump. A call is two realistic phones in a live call (`phones`).
+5. Not too few moving screens, animations or zooms.
+6. No drawing in the wrong place or on the wrong shape (a circle around a wide row).
+7. No moment without an app screen where nothing moves. Every such moment is a motion scene.
+8. No static value / ROI card. Value is acted out (`stack`, `value`, `beforeafter`, `dataflow`).
+9. Never the format "one slide + soothing music + a person speaking".
+
+And always:
+- Something moves at every moment. Never more than 2.5 s with nothing moving (the timeline warns).
+- 2 to 4 camera moves per 10 s of app footage (the timeline counts them per scene).
+- A motion b-roll scene whenever there is no app screen. Never a plain text card.
+- Real numbers only, and only as labels on moving objects. Never a number counting up on its own.
+- Never slow the cloned voice down. The owner likes its natural pace.
+
 ## Fixed decisions
 
 | Thing | Value |
@@ -21,14 +43,18 @@ before writing the first story). Credits for borrowed ideas: `CREDITS.md`.
 | Login | A saved Chrome profile per app. The **user** signs in once by hand (`login.mjs`). Claude never types a real password. Test/demo credentials for staging may sit in `<project>/.env` and are typed with `typeEnv` |
 | Voice | `voice-clone` skill (Chatterbox, local, CPU, ~1 min per line). `voice: "none"` for captions only |
 | Engine | Remotion 4 (installed in `ENG`), props from `build/timeline.json`, project folder is the public dir |
-| Fit | Narration sets scene length. Clip sped up to 1.6x max or slowed to 0.85x, then holds its last frame |
-| Zoom | Only steps marked `zoom`. Scale from the target box (1.25 to 1.9), 0.5 s lead, 0.6 s ease, 2.4 s hold, then ease out |
-| Look | Brand preset `aidapt` (Aidapt palette, teal accent) by default; `neutral` or a client `brand` override |
-| Modules | A scene's `chapter` shows as a "Part N of M" label over the running video (large ~4 s, then a corner chip). No full-screen chapter cards, no pause. Only the intro and outro are cards |
-| Drawings | rough.js for the sketch style, exact geometry for clean, handwriting in Caveat. Drawn stroke by stroke at a steady speed, one at a time. The pen (marker or pencil riding the tip) is occasional: on by default only on whiteboards; on the app screen only where a draw sets `"pen": true` (use it 1 to 3 times per video, for the key moments). The pen sound plays once per scene, and only at sfx `lots`. Zoom with the video, fade after `hold` (3 s). Highlights and underlines hug the text, not the whole row |
+| Fit | Narration sets scene length. Clip sped up to 1.35x max (`maxSpeed`) or slowed to 0.85x, then holds its last frame |
+| Look | The v2 visual system (`engine/src/motion/theme.ts`, `kit.tsx`): Plus Jakarta Sans display, Inter body, IBM Plex Sans Arabic in every stack; an animated backdrop (deep gradient, two drifting glows, dot grid, vignette); frosted glass cards; ease-out entrances. Colours from `brand` (preset `aidapt` by default, Aidapt Teal); `neutral` or a client `brand` override |
+| Frame | App clips sit in a 1600x900 browser window on the backdrop (`frame`, default on), with a constant slow push-in so no app frame is still |
+| Modules | `chapter` = numbered accent chip and name in the right of the browser bar, with a pulse when it starts. `crumb` = breadcrumb in the address bar ("Dashboard > Calls > Acme Trading"), parts slide in, last part bold. No floating "Part 2 of 7" box over the app |
+| Transitions | Every app page swings in from the right in 3D (0.75 s) and leaves to the left (0.5 s), with a soft whoosh. A new chapter rises in from below instead, so the same move is not used on every cut |
+| Zoom | `autoZoom` (default on): every click, hover and mark gets a camera move unless the step says `zoom: false` or the box is wider than 80% of the view. Scale from the box (1.25 to 1.9). Targets under 2.6 s apart pan across at zoom (no pumping back to 1x) |
+| Motion b-roll | `motion` scenes from `engine/src/motion/scenes.tsx`: intro, hook, phones, value, stack, dataflow, beforeafter, steps, statement, chapter, outro. All prop-driven and timed to narration lines and cue words |
+| Drawings | rough.js for the sketch style, exact geometry for clean, handwriting in Caveat. Shape rules: circle only for compact roundish things (aspect 1.7 or less, under 220 px), else box, or underline for thin text. Each drawing stays inside its element's on-screen window (until the next scroll, click, type, press or go) and the camera arrives with it. Drawn stroke by stroke at a steady speed, one at a time. The pen (marker or pencil riding the tip) is occasional: on by default only on whiteboards; on the app screen only where a draw sets `"pen": true` (use it 1 to 3 times per video, for the key moments). The pen sound plays once per scene, and only at sfx `lots`. Zoom with the video, fade after `hold` (3 s). Highlights and underlines hug the text, not the whole row |
 | Whiteboard | `board` scenes: boxes, arrows, handwriting and pictures (any image sketched in as line art, then coloured) drawn one by one with the voice |
 | Sound | Effects and two music beds are generated by `sound.py` (no licences, no downloads). Music ducks under the voice by itself. Own tracks: put the file in `assets/` |
-| Output | Draft 540p + contact sheet for review; final 1080p master at -14 LUFS + 720p share copy |
+| Captions | Plus Jakarta 40 px in a dark frosted pill, `dir="auto"` for Arabic. `sayAr` gives an Arabic caption per line while the voice stays English |
+| Output | Stills sheet (`stills.mjs`), then draft 540p + contact sheet for review; final 1080p master at -14 LUFS + 720p share copy |
 | Projects | `E:\Projects\Internal Projects\Video Studio\projects\YYYY-MM-DD-<name>\` (elsewhere: `./videos/`) |
 | Speed (i7 laptop, CPU) | Record ~real time. Voice ~1 min per line. Draft render ~4 min per video minute (measured), final ~2 to 3x the draft. An 8 min video: ~1 h voice (parallel with capture), ~30 min draft, ~1 h final |
 
@@ -53,7 +79,12 @@ the `voice-clone` skill has its own Step 0. Optional proof the machine works: se
    Fill `brief.md`.
 3. Scout the app before writing: open it (Playwright MCP or Claude in Chrome, read only) to learn the
    real screen names, buttons and a believable data story. Use the product's own words.
-4. Write `story.json`: scenes in story order (one person's journey, not a feature tour). Each scene has
+4. Plan the story in this shape (the starter `story.json` already has it):
+   hook (motion `hook`) → the product in action (motion b-roll, such as `phones`, for anything off
+   screen) → app scenes, each with a `crumb` → a real-proof moment if there is one (a real recording,
+   a real call: see the real-audio line in `story-format.md`) → value acted out (`stack`, `value`,
+   `beforeafter` or `dataflow`) → next steps (`steps`, or the roadmap inside `value`) → outro.
+5. Write `story.json`: scenes in story order (one person's journey, not a feature tour). Each scene has
    `say` (1 to 4 lines, one or two short sentences each, written like a person talking) and `steps`.
    Every claim must be visible on screen in that scene. 5 to 8 min is about 40 to 60 lines.
    - **Mark up the screen like a presenter:** add `draw` to the step whose element the narration is about
@@ -62,7 +93,7 @@ the `voice-clone` skill has its own Step 0. Optional proof the machine works: se
    - **Explain a concept by drawing it** (a process, how data flows, a warehouse layout): make a `board`
      scene: boxes, circles, arrows and handwriting drawn one by one as the voice explains. Use it for the
      "why" and "how it fits together"; use the real app for "what it does".
-5. Show the user the narration as plain text, scene by scene, with what will be on screen. **Gate.**
+6. Show the user the narration as plain text, scene by scene, with what will be on screen. **Gate.**
 
 ## Phase 2: voice and capture in parallel (auto)
 
@@ -92,10 +123,24 @@ node "$ENG/timeline.mjs" <project>      # prints each scene: length, clip speed,
 node "$ENG/finish.mjs" <project> --draft
 ```
 Fix every WARN that matters (stale or flagged voice clip: regenerate only that line with `--only N --force`;
-clip much longer than its narration: add a line or trim steps). Look at `out/draft-vN-sheet.jpg` (24 tiles)
-yourself, then give the user the draft path to watch. Preview live if they want to tweak:
-`cd "$ENG" && npx remotion studio src/index.ts --props=<project>/build/timeline.json --public-dir=<project>`.
-**Gate:** the user watches the draft. Apply only the changes they name, re-run timeline + draft.
+clip much longer than its narration: add a line or trim steps; "nothing moves" or "camera moves": add
+hover or mark steps on what the voice names; "drawing would land after the page moved": add a wait).
+
+**Stills check before the draft** (this loop caught 4 layout bugs in v2):
+```bash
+node "$ENG/stills.mjs" <project>          # one still per scene line and per drawing -> out/stills-vN.jpg
+```
+Look at the sheet yourself. Check for: overlapping elements, cut-off or misplaced drawings, a circle on a
+wide thing, a static backdrop, captions over content. Fix, rerun timeline + stills, then the draft:
+```bash
+node "$ENG/finish.mjs" <project> --draft
+```
+Look at `out/draft-vN-sheet.jpg` (24 tiles) yourself, then give the user the draft path to watch. Tell them
+the draft is not loudness-normalised (about -28 dB mean), so turn the volume up; only the final is set to
+-14 LUFS. Preview live if they want to tweak:
+`cd "$ENG" && npx remotion studio src/index.ts --props=<project>/build/timeline.json --public-dir=<project> --port=3123 --no-open`.
+The studio reads the props only at start: restart it after every `timeline.mjs` run.
+**Gate:** the user watches the draft. Apply only the changes they name, re-run timeline + stills + draft.
 
 ## Phase 4: final (Gate before calling it final)
 
@@ -114,14 +159,17 @@ Report both paths and sizes. The user sends it; Claude never posts or emails it.
    can decide whether to disclose it.
 5. Never overwrite renders (the scripts number them). Change only what feedback names.
 
-## Self test (proves a machine is ready, ~6 min)
+## Self test (proves a machine is ready, ~10 min)
 
+The self test story uses the v2 standard: motion intro, framed app scenes with `crumb`, `autoZoom`,
+drawings, a `stack` value scene, a whiteboard and a motion outro.
 ```bash
 P=<scratch folder>; mkdir -p "$P"; cp "$ENG/selftest/story.json" "$P/"
 node "$ENG/selftest/serve.mjs" 4790 &          # sample app on 127.0.0.1:4790 (run in background)
 node "$ENG/prep-voice.mjs" "$P"                  # then voice-clone speak.py --file $P/voice/script.txt --out $P/voice
-node "$ENG/record.mjs" "$P" && node "$ENG/timeline.mjs" "$P" && node "$ENG/finish.mjs" "$P" --draft
+node "$ENG/record.mjs" "$P" && node "$ENG/timeline.mjs" "$P" && node "$ENG/stills.mjs" "$P" && node "$ENG/finish.mjs" "$P" --draft
 ```
+Pass: no errors, and the stills and contact sheets show no plain cards, no misplaced drawings and no static stretches.
 
 ## Troubleshooting
 
@@ -135,3 +183,9 @@ node "$ENG/record.mjs" "$P" && node "$ENG/timeline.mjs" "$P" && node "$ENG/finis
 | Zoom points at the wrong place | The step's element is large (a whole card). Point the step at the smaller element, or set `zoom: 1.6` |
 | Voice clip stale or flagged | `speak.py --file voice/script.txt --out voice --only N --force`, then timeline again |
 | Render very slow | Close the emulator and heavy apps. Drafts are half size on purpose |
+| Render fails on a path with a space ("Personal Claude") | Fixed in `finish.mjs` (paths are quoted). If you call `npx remotion` yourself, quote `--props` and `--public-dir` |
+| `start` step error | `{ "start": true }` alone is an error. Put `start: true` on a real step (`waitFor`, `wait`) |
+| A re-recorded scene opens in the wrong language or user | localStorage carries state between scenes. Reset off camera at the start of each scene, then `start: true` |
+| Voice checker flags "A I" vs "AI", "Jon" vs "John" | False alarms from respellings and name spellings. Check `heard` in `voice/manifest.csv` before regenerating |
+| Developer labels on screen ("Offline AI on this PC") | `app.hideText` or `app.css` in the story. The app is not changed |
+| `sound.py failed` | Needs Python 3 as `python3` or `python` on PATH |

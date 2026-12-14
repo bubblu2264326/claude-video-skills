@@ -68,6 +68,21 @@ if (app.profile) {
   ctx = await browser.newContext({ viewport: launchOpts.viewport, deviceScaleFactor: DSF });
 }
 await ctx.addInitScript(CURSOR_JS);
+// Hide developer-only bits on camera (a debug badge, an engine label): app.css rules and app.hideText
+// (elements whose own text starts with one of these strings). Nothing in the app is changed.
+if (app.css || (app.hideText && app.hideText.length)) {
+  await ctx.addInitScript(({ css, hide }) => {
+    const run = () => {
+      if (css && !document.getElementById("__wt_css")) { const st = document.createElement("style"); st.id = "__wt_css"; st.textContent = css; document.head.appendChild(st); }
+      if (hide && hide.length) for (const el of document.querySelectorAll("body *")) {
+        if (el.children.length) continue;
+        const tx = (el.textContent || "").trim();
+        if (hide.some((h) => tx.startsWith(h))) el.style.visibility = "hidden";
+      }
+    };
+    document.addEventListener("DOMContentLoaded", () => { run(); new MutationObserver(run).observe(document.body, { childList: true, subtree: true }); });
+  }, { css: app.css || "", hide: app.hideText || [] });
+}
 const page = ctx.pages()[0] || (await ctx.newPage());
 page.setDefaultTimeout(app.timeoutMs || 15000);
 const cdp = await ctx.newCDPSession(page);

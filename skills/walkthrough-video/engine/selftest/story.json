@@ -2,14 +2,22 @@
   "name": "selftest",
   "title": "Field Tracker in one minute",
   "subtitle": "Self test of the walkthrough video engine",
-  "brand": { "preset": "aidapt" },
+  "brand": {
+    "preset": "aidapt"
+  },
   "watermark": "Sample data",
   "voice": "clone",
   "music": "calm",
   "sfx": "lots",
   "drawStyle": "sketch",
   "tagPosition": "top-right",
-  "app": { "url": "http://127.0.0.1:4790", "viewport": [1280, 720] },
+  "app": {
+    "url": "http://127.0.0.1:4790",
+    "viewport": [
+      1280,
+      720
+    ]
+  },
   "scenes": [
     {
       "id": "s1-overview",
@@ -19,41 +27,157 @@
         "Verified sales sit right in the middle, so nobody has to count receipts by hand."
       ],
       "steps": [
-        { "go": "/" },
-        { "hover": "text=Shops visited this week", "wait": 900 },
-        { "hover": "#sales", "zoom": true, "draw": { "shape": "circle", "label": "only verified", "atWord": "verified", "pen": true }, "wait": 1600 },
-        { "mark": "text=Need review", "draw": { "shape": "arrow", "label": "the rest wait here", "style": "clean" }, "wait": 1800 }
-      ]
+        {
+          "go": "/"
+        },
+        {
+          "hover": "text=Shops visited this week",
+          "wait": 900
+        },
+        {
+          "hover": "#sales",
+          "zoom": true,
+          "draw": {
+            "shape": "circle",
+            "label": "only verified",
+            "atWord": "verified",
+            "pen": true
+          },
+          "wait": 1600
+        },
+        {
+          "mark": "text=Need review",
+          "draw": {
+            "shape": "arrow",
+            "label": "the rest wait here",
+            "style": "clean"
+          },
+          "wait": 1800
+        }
+      ],
+      "crumb": "Field Tracker > Weekly picture"
     },
     {
       "id": "s2-record",
       "chapter": "Recording a sale",
-      "say": ["Recording a sale takes one line and one tap.", "The shop name goes in, and the sale is sent for checking straight away."],
+      "say": [
+        "Recording a sale takes one line and one tap.",
+        "The shop name goes in, and the sale is sent for checking straight away."
+      ],
       "steps": [
-        { "go": "/" },
-        { "type": "#shop", "text": "Village Wholesalers", "zoom": true, "draw": { "shape": "underline", "atWord": "shop name" } },
-        { "click": "#save" },
-        { "waitFor": "#ok", "draw": { "shape": "highlight" }, "wait": 2200 }
-      ]
+        {
+          "go": "/"
+        },
+        {
+          "type": "#shop",
+          "text": "Village Wholesalers",
+          "zoom": true,
+          "draw": {
+            "shape": "underline",
+            "atWord": "shop name"
+          }
+        },
+        {
+          "click": "#save"
+        },
+        {
+          "waitFor": "#ok",
+          "draw": {
+            "shape": "highlight"
+          },
+          "wait": 2200
+        }
+      ],
+      "crumb": "Field Tracker > New sale"
     },
     {
-      "id": "s3-flow",
+      "id": "s3-value",
+      "chapter": "Why it matters",
+      "say": [
+        "A manager used to check a few sales by hand. Now every sale gets a score, and only the odd ones need a person."
+      ],
+      "motion": {
+        "type": "stack",
+        "icon": "doc",
+        "person": "Manager",
+        "reviewed": 3,
+        "flagged": 3,
+        "total": 32,
+        "flagLabel": "check this",
+        "cues": {
+          "ai": "Now"
+        }
+      }
+    },
+    {
+      "id": "s4-flow",
       "chapter": "Behind the scenes",
-      "say": ["Behind the scenes, every sale flows from the shop, to the check, to the dashboard."],
+      "say": [
+        "Behind the scenes, every sale flows from the shop, to the check, to the dashboard."
+      ],
       "board": {
         "title": "How a sale travels",
         "paper": "light",
         "items": [
-          { "node": "shop", "label": "Shop", "x": 0.2, "y": 0.55, "atWord": "shop" },
-          { "node": "check", "label": "AI check", "x": 0.5, "y": 0.55, "shape": "circle", "w": 300, "h": 170 },
-          { "arrow": ["shop", "check"], "label": "receipt", "atWord": "check" },
-          { "node": "dash", "label": "Dashboard", "x": 0.8, "y": 0.55, "shape": "pill", "atWord": "dashboard" },
-          { "arrow": ["check", "dash"], "label": "verified" },
-          { "text": "same day, no WhatsApp", "x": 0.37, "y": 0.82 }
+          {
+            "node": "shop",
+            "label": "Shop",
+            "x": 0.2,
+            "y": 0.55,
+            "atWord": "shop"
+          },
+          {
+            "node": "check",
+            "label": "AI check",
+            "x": 0.5,
+            "y": 0.55,
+            "shape": "circle",
+            "w": 300,
+            "h": 170
+          },
+          {
+            "arrow": [
+              "shop",
+              "check"
+            ],
+            "label": "receipt",
+            "atWord": "check"
+          },
+          {
+            "node": "dash",
+            "label": "Dashboard",
+            "x": 0.8,
+            "y": 0.55,
+            "shape": "pill",
+            "atWord": "dashboard"
+          },
+          {
+            "arrow": [
+              "check",
+              "dash"
+            ],
+            "label": "verified"
+          },
+          {
+            "text": "same day, no WhatsApp",
+            "x": 0.37,
+            "y": 0.82
+          }
         ]
       }
     }
   ],
   "outroTitle": "Thanks for watching",
-  "outroSub": "Self test complete"
+  "outroSub": "Walkthrough video engine",
+  "frame": true,
+  "autoZoom": true,
+  "intro": {
+    "kicker": "Engine self test",
+    "highlight": [
+      "minute"
+    ]
+  },
+  "outro": {
+    "cta": "Self test complete"
+  }
 }
