@@ -83,6 +83,12 @@ if (app.css || (app.hideText && app.hideText.length)) {
     document.addEventListener("DOMContentLoaded", () => { run(); new MutationObserver(run).observe(document.body, { childList: true, subtree: true }); });
   }, { css: app.css || "", hide: app.hideText || [] });
 }
+// app.initScript: a JS file in the project injected into every page (e.g. blur real company names on camera).
+if (app.initScript) {
+  const f = path.join(proj, app.initScript);
+  if (!fs.existsSync(f)) die(`app.initScript not found: ${f}`);
+  await ctx.addInitScript({ content: fs.readFileSync(f, "utf8") });
+}
 const page = ctx.pages()[0] || (await ctx.newPage());
 page.setDefaultTimeout(app.timeoutMs || 15000);
 const cdp = await ctx.newCDPSession(page);

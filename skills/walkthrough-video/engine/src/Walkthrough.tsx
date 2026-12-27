@@ -31,7 +31,7 @@ type Seg = {
   motion?: { type: string; beats: number[]; cues: Record<string, number>; props: Record<string, any> };
   crumb?: string;
 };
-type Brand = { bg: string; bg2: string; accent: string; accent2?: string; warm?: string; text: string; muted: string; font: string; label?: string; logo?: string };
+type Brand = { bg: string; bg2: string; darkBg?: string; accent: string; accent2?: string; warm?: string; text: string; muted: string; font: string; label?: string; logo?: string };
 export type Props = {
   fps: number; width: number; height: number; durationInFrames: number;
   brand: Brand;
@@ -41,6 +41,7 @@ export type Props = {
   watermark: string;
   pen?: PenKind;
   frame?: boolean;
+  look?: "light" | "dark";
   segments: Seg[];
 };
 export const emptyProps: Props = {
@@ -52,6 +53,11 @@ export const emptyProps: Props = {
 
 const BrandCtx = React.createContext<Brand>(emptyProps.brand);
 const PenCtx = React.createContext<PenKind>("marker");
+const LookCtx = React.createContext<"light" | "dark">("light");
+
+// Light look (default): the frame around the app is a real-app surface. Brand accent, font and logo stay;
+// background and text colours become light surface and ink.
+const lightBrand = (b: Brand): Brand => ({ ...b, darkBg: b.bg, bg: "#F6F8FA", bg2: "#EDF1F4", text: "#0E1A24", muted: "#5B6B78" });
 const ease = Easing.inOut(Easing.cubic);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -205,7 +211,7 @@ const Scene: React.FC<{ seg: Seg; framed?: boolean }> = ({ seg, framed }) => {
     return (
       <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>
         {seg.board ? (
-          <Board board={seg.board} t={t} accent={brand.accent} bg={brand.bg} width={W} height={H} pen={pen} />
+          <Board board={seg.board} t={t} accent={brand.accent} bg={brand.darkBg || brand.bg} width={W} height={H} pen={pen} />
         ) : (
           <>
             <Backdrop />
@@ -263,11 +269,12 @@ const Scene: React.FC<{ seg: Seg; framed?: boolean }> = ({ seg, framed }) => {
   const rx = chapterIn ? (1 - enter) * 16 : 0;
   const sc = 0.9 + 0.1 * enter - 0.06 * leave;
   const left = (W - FW) / 2, top = (H - FH - BAR) / 2 - 8;
+  const look = React.useContext(LookCtx);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <MotionBackdrop t={t + seg.start / fps} />
       <AbsoluteFill style={{ perspective: 2200 }}>
-        <div style={{ position: "absolute", left, top, width: FW, height: FH + BAR, borderRadius: 18, overflow: "hidden", background: "#fff", boxShadow: "0 50px 120px rgba(0,0,0,.55), 0 0 0 1.5px rgba(255,255,255,.12)", transform: `translate(${x}px, ${y}px) rotateX(${rx}deg) rotateY(${rot}deg) scale(${sc})`, opacity: Math.min(enter * 1.4, 1 - leave * 0.9) }}>
+        <div style={{ position: "absolute", left, top, width: FW, height: FH + BAR, borderRadius: 18, overflow: "hidden", background: "#fff", boxShadow: look === "light" ? "0 30px 80px rgba(15,35,50,.16), 0 0 0 1px rgba(14,26,36,.10)" : "0 50px 120px rgba(0,0,0,.55), 0 0 0 1.5px rgba(255,255,255,.12)", transform: `translate(${x}px, ${y}px) rotateX(${rx}deg) rotateY(${rot}deg) scale(${sc})`, opacity: Math.min(enter * 1.4, 1 - leave * 0.9) }}>
           <BrowserBar crumb={seg.crumb} t={t} tag={seg.tag} />
           <div style={{ position: "relative", width: FW, height: FH, overflow: "hidden" }}>{stage}</div>
         </div>
@@ -295,10 +302,11 @@ export const Walkthrough: React.FC<Props> = (p) => {
     return duck * fadeIn * fadeOut;
   };
   return (
-    <BrandCtx.Provider value={p.brand}>
-    <ThemeCtx.Provider value={themeFrom(p.brand)}>
+    <LookCtx.Provider value={p.look ?? "light"}>
+    <BrandCtx.Provider value={(p.look ?? "light") === "light" ? lightBrand(p.brand) : p.brand}>
+    <ThemeCtx.Provider value={themeFrom(p.brand, p.look ?? "light")}>
     <PenCtx.Provider value={p.pen ?? "marker"}>
-      <AbsoluteFill style={{ background: p.brand.bg }}>
+      <AbsoluteFill style={{ background: (p.look ?? "light") === "light" ? "#F6F8FA" : p.brand.bg }}>
         {p.music && <Audio src={staticFile(p.music.src)} volume={musicVol} loop />}
         {p.segments.map((seg, i) => (
           <Sequence key={i} from={seg.start} durationInFrames={seg.dur}>
@@ -312,5 +320,6 @@ export const Walkthrough: React.FC<Props> = (p) => {
     </PenCtx.Provider>
     </ThemeCtx.Provider>
     </BrandCtx.Provider>
+    </LookCtx.Provider>
   );
 };

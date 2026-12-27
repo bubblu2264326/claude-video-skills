@@ -14,10 +14,14 @@ const date = new Date().toISOString().slice(0, 10);
 const dir = path.join(parent, `${date}-${name.replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}`);
 if (fs.existsSync(dir)) die(`Already exists: ${dir}`);
 for (const d of ["raw", "voice", "assets", "build", "out"]) fs.mkdirSync(path.join(dir, d), { recursive: true });
-// The v2 standard from the first draft: motion intro, a hook acted out, framed app scenes with a breadcrumb,
-// autoZoom, value acted out, next steps and a motion outro. Replace every placeholder; delete what the story does not need.
+// Kind 1 (walkthrough) starter, 27 Dec 2026: a short title lockup, then the real app from the first second,
+// framed on a light real-app surface, each scene with a breadcrumb and autoZoom, then a logo lockup.
+// No stock motion scenes (hook counter, dataflow dots, statement cards are blocked by timeline.mjs).
+// Replace every placeholder; delete what the story does not need.
 const story = {
   name,
+  kind: "walkthrough",
+  look: "light",
   title: "Title of the video",
   subtitle: "Who it is for, in one line",
   brand: { preset: "aidapt" },
@@ -30,31 +34,28 @@ const story = {
   maxSpeed: 1.35,
   app: { url: opt("--url", "http://localhost:5173"), profile: null, viewport: [1280, 720], allowHosts: [] },
   speak: {},
-  intro: { type: "intro", seconds: 5, kicker: "Prepared for <client>", highlight: ["<word in the title>"] },
+  intro: { type: "intro", seconds: 3.5, kicker: "Prepared for <client>", highlight: ["<word in the title>"] },
   scenes: [
     {
-      id: "s1-hook",
-      say: ["The problem, in the client's words.", "So here is how we solve it."],
-      motion: { type: "hook", cues: { question: "problem" }, left: { label: "Your team" }, right: { label: "Your customers" }, question: "The question they ask", reveal: "Product name", revealSub: "A working demo" },
+      id: "s1-outcome",
+      chapter: "The result",
+      crumb: "App > The screen that shows the result",
+      say: ["Open on the outcome, in the client's words: what this screen now does for them."],
+      steps: [{ go: "/" }, { wait: 1200, start: true }, { hover: "text=The thing the voice names", wait: 1500 }],
     },
     {
-      id: "s2-first-screen",
-      chapter: "The first screen",
-      crumb: "App > First screen",
-      say: ["One or two short sentences about what is on this screen."],
-      steps: [{ go: "/" }, { wait: 1200, start: true }, { hover: "text=Something the voice names", wait: 1500 }],
+      id: "s2-how",
+      chapter: "How it works",
+      crumb: "App > Where the work happens",
+      say: ["One or two short sentences about what the user does here.", "Name the button before the cursor reaches it."],
+      steps: [{ go: "/" }, { wait: 1000, start: true }, { click: "text=A real button", wait: 1500 }],
     },
     {
-      id: "s3-value",
-      chapter: "What it changes",
-      say: ["How the work is done today, by hand.", "Now the system does all of it, and people only handle the few that need them."],
-      motion: { type: "stack", person: "Manager", reviewed: 3, flagged: 3, cues: { ai: "Now" } },
-    },
-    {
-      id: "s4-next",
-      chapter: "Next steps",
-      say: ["First a test, then a pilot, then the whole team."],
-      motion: { type: "steps", title: "Next steps", steps: ["Test it", "Pilot", "Roll out"], cues: { s1: "First", s2: "pilot", s3: "whole" } },
+      id: "s3-proof",
+      chapter: "What changes",
+      crumb: "App > The screen with the proof",
+      say: ["End on the screen that proves it, with the real number or status on it."],
+      steps: [{ go: "/" }, { wait: 1000, start: true }, { hover: "text=The number or status", wait: 2000 }],
     },
   ],
   outroTitle: "Thank you",

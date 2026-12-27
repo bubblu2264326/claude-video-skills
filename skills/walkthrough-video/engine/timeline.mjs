@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { ENGINE, loadProject, probeDuration, probeSize, ffmpeg, rel, die } from "./lib.mjs";
+import { checkClip } from "./check-clips.mjs";
 
 const { proj, story } = loadProject(process.argv[2]);
 const FPS = 30, W = 1920, H = 1080;
@@ -14,6 +15,10 @@ const CHAPTER = 2.2;
 const MAX_RATE = story.maxSpeed || 1.35, MIN_RATE = 0.85;
 // v2 standard by default: app clips in a browser frame, a camera move on every click/hover/mark, motion intro and outro.
 const FRAME = story.frame !== false, AUTOZOOM = story.autoZoom !== false;
+// Look of the frame around the app: "light" (default since 27 Dec 2026: a real-app look, light surface, hairline
+// borders, brand colour as accent) or "dark" (the v2 deep gradient with glows and a dot grid).
+const LOOK = story.look === "dark" ? "dark" : "light";
+const STOCK = ["hook", "dataflow", "statement"];
 const HOLD = 2.4, ZIN = 0.6, ZLEAD = 0.5;
 const warnings = [];
 const BUILD = path.join(proj, "build");
@@ -78,9 +83,28 @@ function sceneLines(scene) {
 }
 
 // ---------- clips ----------
+// Every clip that did not come from record.mjs must show only the app (check-clips.mjs). A failed clip stops the
+// build; set "checked": true on the clip after looking at its .check.jpg sheet to use it anyway.
+{
+  const bad = [];
+  for (const scene of story.scenes) {
+    if (!scene.clip || scene.motion || scene.board) continue;
+    const c = typeof scene.clip === "string" ? { file: scene.clip } : scene.clip;
+    const src = path.resolve(proj, c.file);
+    if (!fs.existsSync(src) || c.checked) continue;
+    const st = fs.statSync(src);
+    const cache = path.join(BUILD, `${scene.id}.check.json`);
+    const key = `${src}|${st.size}|${st.mtimeMs}`;
+    let r = fs.existsSync(cache) ? JSON.parse(fs.readFileSync(cache, "utf8")) : null;
+    if (!r || r.key !== key) { r = { key, ...(await checkClip(src)) }; fs.writeFileSync(cache, JSON.stringify(r)); }
+    if (!r.ok) bad.push(`scene ${scene.id} (${c.file}):\n  - ${r.problems.join("\n  - ")}${r.sheet ? `\n  flagged frames: ${r.sheet}` : ""}`);
+  }
+  if (bad.length) die(`clips show more than the app (desktop, Claude window or Claude in Chrome overlays):\n${bad.join("\n")}\nRe-record web apps with record.mjs. Only if the sheet shows nothing wrong, set "checked": true on that clip.`);
+}
+
 function sceneClip(scene) {
   if (scene.clip) {
-    // External footage (an existing recording, OBS, or a Claude in Chrome session captured with ffmpeg).
+    // External footage (an existing recording, OBS, a desktop app's window). Checked above by check-clips.mjs.
     const c = typeof scene.clip === "string" ? { file: scene.clip } : scene.clip;
     const src = path.resolve(proj, c.file);
     if (!fs.existsSync(src)) die(`scene ${scene.id}: clip not found ${src}`);
@@ -327,6 +351,9 @@ for (const scene of story.scenes) {
   } else if (scene.motion) {
     // Motion b-roll: an animated scene from the motion library, timed to the narration lines and cue words.
     const mo = typeof scene.motion === "string" ? { type: scene.motion } : scene.motion;
+    // Retired as defaults on 27 Dec 2026: they made every video look the same (a stock template look).
+    if (STOCK.includes(mo.type) && story.allowStock !== true)
+      die(`scene ${scene.id}: motion "${mo.type}" is a retired stock scene. Show the real app instead, or design a moment from the product's own UI (references/motion-design.md). Set "allowStock": true in story.json only if the user asks for it by name.`);
     if (mo.minSeconds && dur < mo.minSeconds) dur = mo.minSeconds;
     const cues = {};
     for (const [k, w] of Object.entries(mo.cues || {})) { const wt = wordTime(w); if (wt != null) cues[k] = +wt.toFixed(3); }
@@ -364,13 +391,14 @@ for (const scene of story.scenes) {
     for (let i = 1; i < items.length; i++) items[i].t = Math.max(items[i].t, items[i - 1].t + drawLen(items[i - 1]) + 0.15);
     for (const it of items) if (it.t > dur - 0.8) warnings.push(`scene ${scene.id}: board item drawn at ${it.t.toFixed(1)}s of ${dur.toFixed(1)}s. Add narration, fewer items, or earlier atWord cues.`);
     items.forEach((it, i) => { it.seed = i * 5 + 11; it.t = +it.t.toFixed(3); });
-    seg.board = { title: scene.board.title || "", paper: scene.board.paper || "dark", style: scene.board.style || DRAW_STYLE, items };
+    seg.board = { title: scene.board.title || "", paper: scene.board.paper || (LOOK === "light" ? "light" : "dark"), style: scene.board.style || DRAW_STYLE, items };
     if (lots && items.length) sfx("scribble", items[0].t, 0.18);
     for (const it of items) if (lots && it.node) sfx("ding", it.t + 0.9, 0.1);
     report.push(`  ${scene.id.padEnd(14)} ${dur.toFixed(1).padStart(5)}s  (whiteboard, ${items.length} items)`);
   } else {
-    // No screen: never a plain text card. A statement scene acts the lines out (kinetic headline, moving icons).
-    if (!scene.card && scene.steps) warnings.push(`scene ${scene.id}: no clip yet (record it), shown as a motion statement`);
+    // No screen. This used to become a stock "statement" card silently; now it stops the build.
+    if (story.allowStock !== true)
+      die(`scene ${scene.id}: no app clip${scene.steps ? " yet (run record.mjs)" : ""}. Every scene shows the real app, a whiteboard (board) or a designed moment (motion). See references/motion-design.md.`);
     const text = scene.lines || (scene.card ? [scene.card] : scene.say || [scene.chapter || scene.id]); // lines: short headlines, one per narration line
     seg.motion = { type: "statement", beats: lineAt.map((x) => +x.toFixed(3)), cues: {}, props: { lines: text, kicker: scene.chapter || "" } };
     if (SFX_LEVEL !== "none") sfx("whoosh", 0.05, 0.16);
@@ -423,6 +451,7 @@ if (story.music && story.music !== "none") {
 if (SFX_LEVEL === "lots" && segments[0] && segments[0].role === "intro" && !segments[0].motion) segments[0].sounds = [{ src: SFX.riser, t: 0, vol: 0.18 }];
 
 const props = {
+  look: LOOK,
   fps: FPS, width: W, height: H, durationInFrames: frame, brand, music, voiceSpans,
   sfx: { tick: rel(proj, TICK), whoosh: rel(proj, WHOOSH) },
   watermark: story.watermark || "",

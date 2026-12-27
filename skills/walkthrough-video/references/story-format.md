@@ -204,9 +204,10 @@ clear. 3 to 6 items per board; one board per idea. Without `atWord`, items are s
 narration. A board needs about 1.3 s of narration per item; the timeline warns when it is too short.
 `paper`: `light` (dotted paper) or `dark` (brand background). `style`: `sketch` or `clean`.
 
-## A motion scene (b-roll: anything with no app screen)
+## A motion scene (kind 2 designed moments only)
 
-Never a text card. Give the scene `say` and a `motion` object instead of `steps`. The scene gets the
+Kind 1 walkthroughs use no motion scenes except the `intro` and `outro` lockups. In kind 2, use one only for a
+moment the app cannot show, backed by a reference (`references/motion-design.md`). Never a text card. Give the scene `say` and a `motion` object instead of `steps`. The scene gets the
 narration's length (or `minSeconds`), each narration line's start time (`beats`), and `cues`: named
 moments at spoken words (`"cues": { "ai": "Now" }` = when "Now" is said). All other keys are props.
 Every text and number comes from props; a number is shown only when you give it (no invented figures).
@@ -214,15 +215,15 @@ Colours: `accent`, `accent2`, `warm`, `alert`, `good` or a hex value.
 
 | type | Acts out | Props | Cues |
 |---|---|---|---|
-| `hook` | Two groups linked by call arcs, a question card, then the blur-and-reveal of the product | `left`/`right` `{ count?, label }`, `question`, `question2`, `reveal`, `revealSub`, `revealIcon`, `revealHighlight[]` | `question`; line 2 = reveal |
+| `hook` (**retired**, needs `allowStock`) | Two groups linked by call arcs, a question card, then the blur-and-reveal of the product | `left`/`right` `{ count?, label }`, `question`, `question2`, `reveal`, `revealSub`, `revealIcon`, `revealHighlight[]` | `question`; line 2 = reveal |
 | `phones` | App drops onto a phone and installs, a second phone rings, live call with timer, REC badge and voice bars, the recording flies to a "new call" card, notification | `appName`, `customer`, `customerShort`, `customerNumber`, `customerInitial`, `rep`, `repInitial`, `repRole`, `caller`, `callerSub`, `callLength`, `heads[3]`, `highlight[]`, `toastTitle`, `toastSub`, `cardTitle`, `receivedLabel` | lines 1, 2, 3 = install, call, sent |
 | `value` | Three glass cards land on cue words (voice bars and a checklist; a quoted promise stamped; a person with stars filling and a trend line), then they lift and a roadmap draws | `titles[3]`, `checklist[]`, `promise`, `promiseAr`, `stamp`, `coachName`, `coachSub`, `steps[3]`, `stepIcons[3]`, `stepsLabel` | `c1` `c2` `c3` (cards), `s2` `s3` (steps); line 2 = roadmap |
 | `stack` | ROI: a pile of work deals onto a desk, a person reviews a few by hand while a clock spins, then AI flips every card to a score, sorts them and tags the few to act on | `total` (cards, default 40), `reviewed` (3), `flagged` (3), `person`, `icon`, `ai`, `flagLabel`, `reviewedLabel`, `before`, `after` (result labels, only real numbers) | `ai` (default line 2) |
-| `dataflow` | Items stream from a source through a hub (pulse on each pass) into bins with filling bars | `title`, `source { label, icon }`, `hub { label, icon }`, `bins [{ label, icon, color, value? }]`, `count` | |
+| `dataflow` (**retired**, needs `allowStock`) | Items stream from a source through a hub (pulse on each pass) into bins with filling bars | `title`, `source { label, icon }`, `hub { label, icon }`, `bins [{ label, icon, color, value? }]`, `count` | |
 | `beforeafter` | The old way vs the new way, a split handle sweeps across with one overshoot, then settles in the middle | `before { title, items[] }`, `after { title, items[] }` | `after` (default line 2) |
 | `steps` | A roadmap or process: the line grows, a dot travels, each step pops on its word | `title`, `steps[]` (strings or `{ title, sub, icon }`), `highlight[]` | `s1` .. `sN` |
-| `statement` | Kinetic headline per narration line beside an orbit of icon chips (the default for a scene with nothing else) | `lines[]`, `kicker`, `highlight[]`, `icons[]`, `icon` | |
-| `intro` / `outro` / `chapter` | Used by `story.intro`, `story.outro`, `chapterCards` | intro: `kicker`, `highlight[]`, `subtitle`, `cards [{ icon, title, sub, color }]` (else abstract UI fragments); outro: `cta` | |
+| `statement` (**retired**, needs `allowStock`) | Kinetic headline per narration line beside an orbit of icon chips | `lines[]`, `kicker`, `highlight[]`, `icons[]`, `icon` | |
+| `intro` / `outro` / `chapter` | Used by `story.intro`, `story.outro`, `chapterCards` | intro: `kicker`, `highlight[]`, `subtitle`, `cards [{ icon, title, sub, color }]` (real product fragments only; nothing floats without them); outro: `cta` | |
 
 Icons: phone, user, users, check, x, shield, mic, chart, star, alert, rocket, plug, phoneTest, sparkle,
 headset, wave, cloud, clock, doc, bolt, database, mail, calendar, flag, search.
@@ -252,8 +253,14 @@ A motion or board scene ignores any old recording in `raw/`.
 
 ## A scene with no footage and no motion type
 
-Give it `say` (and optional `lines`, short headlines one per say line). It renders as a `statement`
-motion scene. `"card": "Text"` still works and becomes that scene's one headline.
+An error since 27 Dec 2026: every scene shows the real app (record it), a `board`, or a kind 2 designed
+moment. (With `allowStock: true` it still renders as a `statement` scene, and `"card": "Text"` as its headline.)
+
+## Look and kind
+
+`"kind": "walkthrough" | "demo" | "film"` records Step 0's decision (kind 3 films are built in HyperFrames, not
+from this story). `"look": "light"` (default): the real-app frame. `"look": "dark"`: the v2 dark backdrop.
+`"allowStock": true` unblocks the retired scenes; only when the user asks for one by name.
 
 ## A real-audio line (a real call snippet)
 

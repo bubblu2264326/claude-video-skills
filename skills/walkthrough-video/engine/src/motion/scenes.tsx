@@ -21,11 +21,12 @@ export const Intro: React.FC<MotionProps> = (m) => {
   const push = interpolate(t, [dur - 0.6, dur], [1, 1.12], { ...clamp, easing: EASE_IN_OUT });
   const ring = prog(t, 0, 1.4);
   const float = (i: number) => Math.sin(t * 0.9 + i) * 10;
-  // p.cards: up to 4 product fragments [{ icon, title, sub, color }]. Without them: abstract UI fragments (no text, no claims).
+  // p.cards: up to 4 product fragments [{ icon, title, sub, color }]. Without them, nothing floats: abstract
+  // skeleton fragments were stock decoration and were retired on 27 Dec 2026 (p.skeletons: true brings them back).
   const slots = [{ x: 110, y: 120 }, { x: 1410, y: 150 }, { x: 1410, y: 850 }, { x: 110, y: 880 }];
   const defCols = [th.accent, th.warm, th.alert, th.accent2];
   const given: any[] = Array.isArray(p.cards) ? p.cards.slice(0, 4) : [];
-  const frags = slots.map((sl, i) => ({ ...sl, d: 1.3 + i * 0.25, c: col(th, given[i]?.color) || defCols[i], ...(given[i] || {}), skel: !given.length }));
+  const frags = slots.map((sl, i) => ({ ...sl, d: 1.3 + i * 0.25, c: col(th, given[i]?.color) || defCols[i], ...(given[i] || {}), skel: !given.length && p.skeletons === true }));
   return (
     <AbsoluteFill style={{ opacity: out, transform: `scale(${push})` }}>
       <Backdrop t={t} />

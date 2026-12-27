@@ -11,16 +11,16 @@ export const prog = (t: number, start: number, len = 0.6, easing = EASE_OUT) =>
   interpolate(t, [start, start + len], [0, 1], { ...clamp, easing });
 export const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 
-/** Living background: deep gradient, two drifting glows, dot grid, vignette. Never flat, never busy. */
-export const Backdrop: React.FC<{ t: number; tone?: "dark" | "light" }> = ({ t, tone = "dark" }) => {
+/** Background. Light (default): a clean app surface with one very soft light that drifts, no grid, no glows.
+ *  Dark (story.look "dark"): the v2 deep gradient, two drifting glows, dot grid, vignette. */
+export const Backdrop: React.FC<{ t: number; tone?: "dark" | "light" }> = ({ t, tone }) => {
   const th = useTheme();
   const a = Math.sin(t * 0.35) * 120, b = Math.cos(t * 0.28) * 140;
-  if (tone === "light") {
+  if ((tone || th.tone) === "light") {
     return (
-      <AbsoluteFill style={{ background: "#EEF3F6", overflow: "hidden" }}>
-        <div style={{ position: "absolute", width: 1100, height: 1100, borderRadius: "50%", left: -200 + a, top: -420, background: `radial-gradient(circle, ${th.accent}33 0%, transparent 65%)` }} />
-        <div style={{ position: "absolute", width: 1000, height: 1000, borderRadius: "50%", right: -260 + b, bottom: -480, background: `radial-gradient(circle, ${th.accent2}2b 0%, transparent 65%)` }} />
-        <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(16,40,60,.10) 1.4px, transparent 1.6px)", backgroundSize: "34px 34px" }} />
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, ${th.bg} 0%, ${th.bg2} 100%)`, overflow: "hidden" }}>
+        <div style={{ position: "absolute", width: 1600, height: 1600, borderRadius: "50%", left: -500 + a, top: -1000, background: "radial-gradient(circle, rgba(255,255,255,.9) 0%, transparent 60%)" }} />
+        <div style={{ position: "absolute", width: 1200, height: 1200, borderRadius: "50%", right: -600 + b, bottom: -900, background: `radial-gradient(circle, ${th.accent}12 0%, transparent 60%)` }} />
       </AbsoluteFill>
     );
   }
@@ -60,9 +60,11 @@ export const Pill: React.FC<{ children: React.ReactNode; color?: string; bg?: st
 };
 
 /** Frosted card. */
-export const Glass: React.FC<{ children?: React.ReactNode; style?: React.CSSProperties; light?: boolean }> = ({ children, style, light }) => (
-  <div style={{ background: light ? "rgba(255,255,255,.92)" : "rgba(255,255,255,.07)", border: `1.5px solid ${light ? "rgba(10,30,50,.08)" : "rgba(255,255,255,.14)"}`, borderRadius: 28, boxShadow: light ? "0 30px 70px rgba(15,40,60,.18)" : "0 30px 80px rgba(0,0,0,.35)", backdropFilter: "blur(14px)", ...style }}>{children}</div>
-);
+export const Glass: React.FC<{ children?: React.ReactNode; style?: React.CSSProperties; light?: boolean }> = ({ children, style, light: lightProp }) => {
+  const th = useTheme();
+  const light = lightProp ?? th.tone === "light";
+  return <div style={{ background: light ? "rgba(255,255,255,.92)" : "rgba(255,255,255,.07)", border: `1.5px solid ${light ? "rgba(10,30,50,.08)" : "rgba(255,255,255,.14)"}`, borderRadius: 28, boxShadow: light ? "0 30px 70px rgba(15,40,60,.18)" : "0 30px 80px rgba(0,0,0,.35)", backdropFilter: "blur(14px)", ...style }}>{children}</div>;
+};
 
 // ---------- icons (stroke icons, drawn inline so nothing is downloaded) ----------
 export const Icon: React.FC<{ name: string; size?: number; color?: string; stroke?: number }> = ({ name, size = 40, color = "currentColor", stroke = 2 }) => {

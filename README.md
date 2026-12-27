@@ -32,3 +32,25 @@ After that, ask Claude: "make a walkthrough video of <app>".
   never types real passwords.
 - No invented numbers or claims; clone only your own voice (or someone who agreed).
 - Remotion needs a company licence above 3 people: https://www.remotion.dev/license
+
+## Companion tools (installed separately, 27 Dec 2026)
+
+`walkthrough-video` now plans every video shot by shot (`references/director.md`) and routes each shot to the best
+maker. These are not vendored here; install them from their sources (all read before install):
+
+| Tool | Source | Licence | Install to |
+|---|---|---|---|
+| Remotion official skills (`remotion-*`) | github.com/remotion-dev/skills | see repo | `~/.claude/skills/` |
+| video-explainer | github.com/petergyang/video-explainer | MIT | `~/.claude/skills/` |
+| cinecode | github.com/sarpstar/cinecode | MIT | `~/.claude/skills/cinecode` (has its own local guard hooks) |
+| huashu-motion | github.com/alchaincyf/huashu-motion | MIT | repo in `~/Projects/video-editing-tools/`, skill symlinked |
+| video-director | github.com/SallyRS/video-director | MIT | `~/.claude/skills/` |
+| effectcraft (vendor skill) | github.com/storytold/effectcraft `.opencode/skills/effectcraft` | Apache-2.0 / MIT | `~/.claude/skills/` |
+| motion-art-direction, animation-principles, shot-composition, color-motion, beat-sync-editing, logo-animation, motion-background | github.com/iart-ai/motion-design-skills | MIT | `~/.claude/skills/` |
+| auto-editor | PyPI (`uv tool install auto-editor`) | Unlicense | uv tools |
+| three.quarks | npm | MIT | `~/Projects/video-editing-tools/libs` |
+| Blender 5.3.1 | download.blender.org (checksum verified) | GPL | `~/Projects/video-editing-tools/blender-5.3.1` |
+
+`references/adobe-knowhow/` vendors After Effects guides from scenario-labs/skills and iart-ai/motion-design-skills
+(both MIT, licence files included), applied to the ArtCraft apps (EffectCraft = After Effects, FilmCraft = Premiere).
+Remotion is free only for organisations of up to 3 people: check its licence before client work.

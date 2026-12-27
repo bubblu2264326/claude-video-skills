@@ -16,22 +16,31 @@ export const FONT_AR = `${ar.fontFamily}, ${inter.fontFamily}, sans-serif`;
 export type Theme = {
   accent: string; accent2: string; ink: string; bg: string; bg2: string;
   text: string; muted: string; warm: string; alert: string; good: string; card: string; line: string;
+  tone: "light" | "dark";
 };
 
-export function themeFrom(b: { bg?: string; bg2?: string; accent?: string; accent2?: string; text?: string; muted?: string; warm?: string }): Theme {
-  return {
+export function themeFrom(b: { bg?: string; bg2?: string; accent?: string; accent2?: string; text?: string; muted?: string; warm?: string }, look: "light" | "dark" = "light"): Theme {
+  const base = {
     accent: b.accent || "#1C9C8C",
     accent2: b.accent2 || "#4C8DD6",
     ink: "#0A1520",
+    warm: b.warm || "#F5B841",
+    alert: "#F26D5B",
+    good: "#3DD68C",
+  };
+  if (look === "light") {
+    // Real-app look (Linear, Stripe, Ramp): light surface, ink text, hairline borders, brand colour as accent only.
+    return { ...base, bg: "#F6F8FA", bg2: "#EDF1F4", text: "#0E1A24", muted: "#5B6B78", good: "#1F9D63", card: "#FFFFFF", line: "rgba(14,26,36,0.10)", tone: "light" };
+  }
+  return {
+    ...base,
     bg: b.bg || "#0B1622",
     bg2: b.bg2 || "#13283B",
     text: b.text || "#F4F8FA",
     muted: b.muted || "#9DB2C3",
-    warm: b.warm || "#F5B841",
-    alert: "#F26D5B",
-    good: "#3DD68C",
     card: "rgba(255,255,255,0.06)",
     line: "rgba(255,255,255,0.12)",
+    tone: "dark",
   };
 }
 

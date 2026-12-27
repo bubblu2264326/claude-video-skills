@@ -91,25 +91,6 @@
       "crumb": "Field Tracker > New sale"
     },
     {
-      "id": "s3-value",
-      "chapter": "Why it matters",
-      "say": [
-        "A manager used to check a few sales by hand. Now every sale gets a score, and only the odd ones need a person."
-      ],
-      "motion": {
-        "type": "stack",
-        "icon": "doc",
-        "person": "Manager",
-        "reviewed": 3,
-        "flagged": 3,
-        "total": 32,
-        "flagLabel": "check this",
-        "cues": {
-          "ai": "Now"
-        }
-      }
-    },
-    {
       "id": "s4-flow",
       "chapter": "Behind the scenes",
       "say": [
