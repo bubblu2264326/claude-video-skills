@@ -197,8 +197,6 @@ Each row: length and ratio · beats that work · what separates great from basic
 - `three.quarks` 0.18.0 (npm)
 - `auto-editor` 31.13.0 (uv tool)
 
-Remotion is free only for organisations of up to 3 people (remotion-license skill). Check whether Tamkeen or Aidapt
-needs a Company License before client work.
 
 **Still proposed:**
 Full list with stars, licences and dates: `github-video-skills-research-2026-12-27.md` §7.

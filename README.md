@@ -53,4 +53,3 @@ maker. These are not vendored here; install them from their sources (all read be
 
 `references/adobe-knowhow/` vendors After Effects guides from scenario-labs/skills and iart-ai/motion-design-skills
 (both MIT, licence files included), applied to the ArtCraft apps (EffectCraft = After Effects, FilmCraft = Premiere).
-Remotion is free only for organisations of up to 3 people: check its licence before client work.
