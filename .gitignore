@@ -4,3 +4,8 @@ skills/bablu-video-making-skill/engine/sounds/
 .env
 *.wav
 *.mp4
+
+# bundled sound pack that video-director needs
+!helpers/film-direction/video-director/real-sfx/vendor/node_modules/
+!helpers/film-direction/video-director/real-sfx/vendor/node_modules/**
+.remotion/

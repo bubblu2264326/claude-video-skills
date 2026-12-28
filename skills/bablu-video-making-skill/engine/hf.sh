@@ -6,7 +6,12 @@
 # It never downloads anything: set HYPERFRAMES_BIN to another hyperframes.mjs to use a different install.
 export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 [ -z "$HYPERFRAMES_BROWSER_PATH" ] && [ -x /usr/bin/google-chrome ] && export HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome
-BIN="${HYPERFRAMES_BIN:-$HOME/Projects/video-editing-tools/hyperframes-0.10.77/node_modules/hyperframes/bin/hyperframes.mjs}"
+BIN="${HYPERFRAMES_BIN:-}"
+if [ -z "$BIN" ]; then
+  for d in "$HOME/Projects/video-editing-tools/hyperframes-0.10.77" "${VIDEO_TOOLS_HOME:-$HOME/.video-tools}/hyperframes"; do
+    BIN="$d/node_modules/hyperframes/bin/hyperframes.mjs"; [ -f "$BIN" ] && break
+  done
+fi
 if [ ! -f "$BIN" ]; then
   echo "ERROR: HyperFrames not found at $BIN. Set HYPERFRAMES_BIN, or ask the user before installing it (npm i hyperframes, a download)." >&2
   exit 1

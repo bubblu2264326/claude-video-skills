@@ -18,13 +18,22 @@ import sys
 from pathlib import Path
 
 
+def default_models() -> str:
+    """KOKORO_MODELS, else the first folder that has the model (install.sh puts it in ~/.video-tools)."""
+    if os.environ.get("KOKORO_MODELS"):
+        return os.environ["KOKORO_MODELS"]
+    tools = Path(os.environ.get("VIDEO_TOOLS_HOME", str(Path.home() / ".video-tools")))
+    ours = tools / "kokoro" / "models"
+    return str(ours) if (ours / "kokoro-v1.0.onnx").exists() else "C:/models/kokoro"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project", type=Path)
     ap.add_argument("--voice", default="af_heart")
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--lang", default="en-us")
-    ap.add_argument("--models", type=Path, default=Path(os.environ.get("KOKORO_MODELS", "C:/models/kokoro")))
+    ap.add_argument("--models", type=Path, default=Path(default_models()))
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()

@@ -1,7 +1,7 @@
 # Claude video skills
 
-Claude Code skills that make narrated product walkthrough videos of web apps, in your own cloned
-voice, on a normal laptop, with free tools only.
+Claude Code skills that make narrated product walkthrough videos of web apps, in a free
+local voice or your own cloned voice, on a normal laptop, with free tools only.
 
 | Skill | What it does |
 |---|---|
@@ -13,18 +13,49 @@ compared, what was taken and why).
 
 ## Install (Windows, macOS or Linux)
 
-Needs: Node 18+, Python 3, ffmpeg, Google Chrome, Git Bash on Windows.
+Needs: Claude Code, Node 18+, Python 3.10+, ffmpeg, Google Chrome and git. On Windows, run this in Git Bash.
 
 ```bash
-git clone <this repo> claude-video-skills
-cp -r claude-video-skills/skills/bablu-video-making-skill ~/.claude/skills/
-cp -r claude-video-skills/skills/voice-clone ~/.claude/skills/
-bash ~/.claude/skills/bablu-video-making-skill/scripts/setup.sh     # ~3 min, npm packages
-bash ~/.claude/skills/voice-clone/scripts/setup.sh           # ~20 min, ~5 GB, voice model
+git clone https://github.com/bubblu2264326/claude-video-skills
+cd claude-video-skills
+bash install.sh
 ```
 
-Restart Claude Code, then run the self test in `skills/bablu-video-making-skill/SKILL.md` (about 6 minutes).
-After that, ask Claude: "make a walkthrough video of <app>".
+That installs all the skills below, the walkthrough engine, HyperFrames, Remotion's own skills and the default
+voice. Restart Claude Code, then ask: **"make a walkthrough video of <your app>"**.
+
+| Command | What it does |
+|---|---|
+| `bash install.sh` | Everything except your own cloned voice (about 1.5 GB of downloads) |
+| `bash install.sh --skills-only` | Copies the skills only, downloads nothing |
+| `bash install.sh --with-voice-clone` | Also sets up your own cloned voice (about 5 GB more) |
+| `bash install.sh --update` | Also replaces skills you already have. Old copies are kept in a backup folder |
+
+Without `--update`, a skill you already have is never touched.
+
+## What you get
+
+**76 kinds of video in 12 families, plus Arabic versions**, listed in
+[the video catalogue](skills/bablu-video-making-skill/references/video-catalogue.md): product education, explainers,
+launches, events, brand films, people and trust, sales, ads, social, long form, brand assets and 3D, and content
+engines. `bablu-video-making-skill` picks the kind, plans it shot by shot and hands each shot to the right helper.
+
+| Category | Helper skills |
+|---|---|
+| Film direction | `ai-film-director`, `cinematic-director`, `video-director` |
+| Launch films | `cinetic-studio`, `remake-video`, `rebuild-video`, `launch-video-direction`, `launch-brief`, `launch-copy`, `launch-references`, `creative-process`, `copy-post-style` |
+| Video from code | `hyperframes`, `hyperframes-cli`, `media-use`, `cinecode`, `huashu-motion`, `video-explainer`, `effectcraft` |
+| Motion design | `motion-art-direction`, `animation-principles`, `shot-composition`, `color-motion`, `beat-sync-editing`, `logo-animation`, `motion-background` |
+| Mockups | `make-video-mockup`, `make-mockup-studio`, `get-device-frames` |
+| Sound | `layered-sound`, `sound-breakdown` |
+| Research | `watch`, `competitor-audit` |
+| Remotion | `remotion-*`, downloaded from Remotion by the installer |
+
+Some helpers need something of your own: the posts.design ones need a posts.design account and connector,
+`effectcraft` needs the EffectCraft app, and AI footage needs a paid video generator. Optional extras, not
+installed: Blender (hero 3D), `auto-editor`, the other ArtCraft apps.
+
+The helpers were made by other people. Who made each one, and its licence: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Rules built in
 
@@ -33,23 +64,7 @@ After that, ask Claude: "make a walkthrough video of <app>".
 - No invented numbers or claims; clone only your own voice (or someone who agreed).
 - Remotion needs a company licence above 3 people: https://www.remotion.dev/license
 
-## Companion tools (installed separately, 27 Dec 2026)
-
-`bablu-video-making-skill` now plans every video shot by shot (`references/director.md`) and routes each shot to the best
-maker. These are not vendored here; install them from their sources (all read before install):
-
-| Tool | Source | Licence | Install to |
-|---|---|---|---|
-| Remotion official skills (`remotion-*`) | github.com/remotion-dev/skills | see repo | `~/.claude/skills/` |
-| video-explainer | github.com/petergyang/video-explainer | MIT | `~/.claude/skills/` |
-| cinecode | github.com/sarpstar/cinecode | MIT | `~/.claude/skills/cinecode` (has its own local guard hooks) |
-| huashu-motion | github.com/alchaincyf/huashu-motion | MIT | repo in `~/Projects/video-editing-tools/`, skill symlinked |
-| video-director | github.com/SallyRS/video-director | MIT | `~/.claude/skills/` |
-| effectcraft (vendor skill) | github.com/storytold/effectcraft `.opencode/skills/effectcraft` | Apache-2.0 / MIT | `~/.claude/skills/` |
-| motion-art-direction, animation-principles, shot-composition, color-motion, beat-sync-editing, logo-animation, motion-background | github.com/iart-ai/motion-design-skills | MIT | `~/.claude/skills/` |
-| auto-editor | PyPI (`uv tool install auto-editor`) | Unlicense | uv tools |
-| three.quarks | npm | MIT | `~/Projects/video-editing-tools/libs` |
-| Blender 5.3.1 | download.blender.org (checksum verified) | GPL | `~/Projects/video-editing-tools/blender-5.3.1` |
+## After Effects guides
 
 `references/adobe-knowhow/` vendors After Effects guides from scenario-labs/skills and iart-ai/motion-design-skills
 (both MIT, licence files included), applied to the ArtCraft apps (EffectCraft = After Effects, FilmCraft = Premiere).

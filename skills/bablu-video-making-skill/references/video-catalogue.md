@@ -111,7 +111,7 @@ Each row: length and ratio · beats that work · what separates great from basic
 | F1 | Testimonial / case study | 30–120 s | Name and role → the problem → the result with a number → the recommendation | A real customer only, never AI; the number as a graphic | F + H graphics | person |
 | F2 | Founder talking head | 30–90 s, 9:16 or 4:5 | Hook line in 3 s → one idea → one story → one takeaway | Eyes to lens; word captions; jump cuts on breaths; punch-ins; b-roll every 5–8 s. Executives on camera drew 53% more engagement (Creative Labs 2025) | F + captions | person |
 | F3 | Expert clip | 60–180 s | Question → answer → example on screen | Face and screen split; a diagram on screen | F + H | person |
-| F4 | Culture / hiring | 60–120 s | A day at Tamkeen → why people stay → open roles | Real team, natural sound | F | person |
+| F4 | Culture / hiring | 60–120 s | A day at the company → why people stay → open roles | Real team, natural sound | F | person |
 | F5 | Build in public | 30–90 s, 9:16 | "What we shipped this week": screen + face | Raw is fine; real commits and screens | F + R | person |
 | F6 | Staff advocacy clip | 15–45 s, 9:16 | Personal hook → the product → why they're proud | A caption template so every clip looks on-brand | F + D | person |
 

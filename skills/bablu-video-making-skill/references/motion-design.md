@@ -1,10 +1,8 @@
 # Motion design reference (built 27 Dec 2026)
 
 Read this before planning any kind 2 (demo with designed moments) or kind 3 (launch / event film) video, and
-before adding any motion to a kind 1 walkthrough. Full notes with every source: the session notes of
-27 Dec 2026 (`web-research-2026-12-27.md`, `event-screen-videos-distilled.md`), and the event-films project
-`~/Projects/Internal Projects/event-screen-videos` (`DIRECTION.md`, `tutorial-study/PLAYBOOK.md`,
-`research-v1000/`, `reference-study/`).
+before adding any motion to a kind 1 walkthrough. It condenses private study notes (web research, frame studies of launch films and tutorials) that are not
+part of this project.
 
 ## Why our videos looked basic (do not repeat)
 
