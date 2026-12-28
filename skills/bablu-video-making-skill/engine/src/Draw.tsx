@@ -10,9 +10,10 @@ import rough from "roughjs";
 import { interpolate, staticFile } from "remotion";
 import { getLength, getPointAtLength } from "@remotion/paths";
 import { loadFont } from "@remotion/google-fonts/Caveat";
+import { FONT_AR } from "./motion/theme";
 
 const { fontFamily: CAVEAT } = loadFont("normal", { weights: ["600", "700"] });
-export const HAND = `${CAVEAT}, 'Segoe Print', 'Comic Sans MS', cursive`;
+export const HAND = `${CAVEAT}, ${FONT_AR}, 'Segoe Print', 'Comic Sans MS', cursive`;
 const gen = rough.generator();
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 

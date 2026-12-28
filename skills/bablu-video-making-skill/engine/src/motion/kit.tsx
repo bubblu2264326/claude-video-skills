@@ -38,8 +38,9 @@ export const Backdrop: React.FC<{ t: number; tone?: "dark" | "light" }> = ({ t, 
 export const WordsUp: React.FC<{ text: string; t: number; start: number; size: number; weight?: number; color?: string; stagger?: number; style?: React.CSSProperties; highlight?: string[] }> = ({ text, t, start, size, weight = 800, color, stagger = 0.07, style, highlight = [] }) => {
   const th = useTheme();
   const words = text.split(" ");
+  const ar = /[\u0600-\u06FF]/.test(text); // Arabic titles: right to left, joined letters, room for dots
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", columnGap: size * 0.26, rowGap: size * 0.05, fontFamily: FONT_DISPLAY, fontSize: size, fontWeight: weight, letterSpacing: -size * 0.025, lineHeight: 1.08, color: color || th.text, ...style }}>
+    <div style={{ display: "flex", flexWrap: "wrap", direction: ar ? "rtl" : undefined, columnGap: size * 0.26, rowGap: size * 0.05, fontFamily: FONT_DISPLAY, fontSize: size, fontWeight: weight, letterSpacing: ar ? 0 : -size * 0.025, lineHeight: ar ? 1.45 : 1.08, color: color || th.text, ...style }}>
       {words.map((w, i) => {
         const u = prog(t, start + i * stagger, 0.7);
         const hl = highlight.includes(w.replace(/[.,:;!?]/g, ""));
