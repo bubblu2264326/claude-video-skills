@@ -1,6 +1,6 @@
 node_modules/
 __pycache__/
-skills/walkthrough-video/engine/sounds/
+skills/bablu-video-making-skill/engine/sounds/
 .env
 *.wav
 *.mp4

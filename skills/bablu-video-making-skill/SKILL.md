@@ -1,15 +1,15 @@
 ---
-name: walkthrough-video
+name: bablu-video-making-skill
 description: Make a narrated product or solution walkthrough video of a web app, end to end, narrated in the Aidapt standard voice (Kokoro af_heart) or the user's cloned voice on request. Claude writes the script as a story file, then in parallel generates the voiceover (voice-clone skill) and drives the real app in Chrome to record each scene, then fits clips to the voice, adds exact zooms, notes, captions and ducked music in Remotion, and renders a draft and a final. Use when the user wants a demo, walkthrough, tutorial or "show the client how it works" video of an app we built, wants to turn an existing screen recording into a tighter narrated video, wants a product demo or launch / event film of one of our products, or says "make a video of this system". Step 0 offers the full menu of 76 video kinds (references/video-catalogue.md: explainers, launch films, teasers, event openers and loops, cinematic and AI films, brand films, testimonials, founder videos, sales and avatar videos, ads, reels, kinetic type, data and map stories, 3D, music videos, Arabic versions) by goal and platform, and routes each to its engine: this Remotion engine, HyperFrames, AI footage via ai-film-director or cinematic-director, avatars, mockups or filmed-footage edits. Before building, a director's plan (references/director.md) asks about time and quality, checks the machine, and plans shot by shot, choosing for each shot the look and the maker (app recording, HyperFrames, three.js, Blender 3D, the ArtCraft apps EffectCraft/FilmCraft/AniCraft/SoundCraft as our Adobe suite, cinecode, huashu-motion, video-explainer), with honest time estimates.
 ---
 
-# walkthrough-video
+# bablu-video-making-skill
 
 One story file drives everything: what to say, what to click, where to zoom. Every decision below is
 made already. Do not research tools, engines or settings; do not rewrite the engine scripts. Follow the
 phases and stop at each **Gate** for the user's OK.
 
-`ENG` = `~/.claude/skills/walkthrough-video/engine`. Run every script as `node "$ENG/<script>" "<project>"`.
+`ENG` = `~/.claude/skills/bablu-video-making-skill/engine`. Run every script as `node "$ENG/<script>" "<project>"`.
 `VC` = the `voice-clone` skill. Details of the story format: `references/story-format.md` (read it once
 before writing the first story). Credits for borrowed ideas: `CREDITS.md`.
 
@@ -142,7 +142,7 @@ And always:
 ```bash
 ls "$ENG/node_modules/remotion" >/dev/null 2>&1 && echo ENGINE_OK || echo NO_ENGINE
 ```
-`NO_ENGINE`: run `bash ~/.claude/skills/walkthrough-video/scripts/setup.sh` (npm install, ~3 min). For voice,
+`NO_ENGINE`: run `bash ~/.claude/skills/bablu-video-making-skill/scripts/setup.sh` (npm install, ~3 min). For voice,
 the `voice-clone` skill has its own Step 0. Optional proof the machine works: section "Self test".
 
 ## Phase 1: intake and script (Gate)

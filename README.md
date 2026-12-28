@@ -5,7 +5,7 @@ voice, on a normal laptop, with free tools only.
 
 | Skill | What it does |
 |---|---|
-| `walkthrough-video` | One `story.json` drives everything: Claude writes the script, records the app in Chrome (Playwright) while your cloned voice is generated, fits clips to the voice, adds exact zooms, on-screen drawings (sketchy or clean, optional pen), module labels, whiteboard scenes, captions, music and sound effects, then renders a draft and a 1080p final with Remotion |
+| `bablu-video-making-skill` (formerly walkthrough-video) | One `story.json` drives everything: Claude writes the script, records the app in Chrome (Playwright) while your cloned voice is generated, fits clips to the voice, adds exact zooms, on-screen drawings (sketchy or clean, optional pen), module labels, whiteboard scenes, captions, music and sound effects, then renders a draft and a 1080p final with Remotion |
 | `voice-clone` | Local voice cloning with Chatterbox TTS (CPU, no training, one 25 s sample), one clip per line, Whisper check for dropped words |
 
 `research/` holds the study notes behind the design (which open-source skills and tools were
@@ -17,13 +17,13 @@ Needs: Node 18+, Python 3, ffmpeg, Google Chrome, Git Bash on Windows.
 
 ```bash
 git clone <this repo> claude-video-skills
-cp -r claude-video-skills/skills/walkthrough-video ~/.claude/skills/
+cp -r claude-video-skills/skills/bablu-video-making-skill ~/.claude/skills/
 cp -r claude-video-skills/skills/voice-clone ~/.claude/skills/
-bash ~/.claude/skills/walkthrough-video/scripts/setup.sh     # ~3 min, npm packages
+bash ~/.claude/skills/bablu-video-making-skill/scripts/setup.sh     # ~3 min, npm packages
 bash ~/.claude/skills/voice-clone/scripts/setup.sh           # ~20 min, ~5 GB, voice model
 ```
 
-Restart Claude Code, then run the self test in `skills/walkthrough-video/SKILL.md` (about 6 minutes).
+Restart Claude Code, then run the self test in `skills/bablu-video-making-skill/SKILL.md` (about 6 minutes).
 After that, ask Claude: "make a walkthrough video of <app>".
 
 ## Rules built in
@@ -35,7 +35,7 @@ After that, ask Claude: "make a walkthrough video of <app>".
 
 ## Companion tools (installed separately, 27 Dec 2026)
 
-`walkthrough-video` now plans every video shot by shot (`references/director.md`) and routes each shot to the best
+`bablu-video-making-skill` now plans every video shot by shot (`references/director.md`) and routes each shot to the best
 maker. These are not vendored here; install them from their sources (all read before install):
 
 | Tool | Source | Licence | Install to |

@@ -1,4 +1,4 @@
-// Shared helpers for the walkthrough-video engine.
+// Shared helpers for the bablu-video-making-skill engine (formerly walkthrough-video).
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of the walkthrough-video engine: Node packages (Remotion, Playwright core) inside the skill.
+# One-time setup of the bablu-video-making-skill engine (formerly walkthrough-video): Node packages (Remotion, Playwright core) inside the skill.
 # Needs: Node 18+, ffmpeg on PATH, Google Chrome installed. Voice cloning is set up by the voice-clone skill.
 set -euo pipefail
 ENG="$(cd "$(dirname "$0")/../engine" && pwd)"
